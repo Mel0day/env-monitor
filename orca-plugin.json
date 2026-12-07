@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "env-monitor",
   "name": "Env Monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Real-time server & session environment resource monitor for Orca: live status bar telemetry + HTML/SVG dashboard tracking CPU, load, RAM/Swap, disk partitions, Docker stacks, zombie processes, and NVIDIA GPU across local macOS and connected SSH hosts.",
   "author": {
     "name": "Mel0day",

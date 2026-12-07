@@ -117,7 +117,9 @@ export function parseNvidiaSmi(raw: string): GpuMetric[] {
 
 export function parseDockerLines(raw: string, available: boolean, err?: string): DockerOverview {
   if (!available) {
-    return { available: false, running: 0, exited: 0, total: 0, stacks: [], error: err }
+    return err
+      ? { available: false, running: 0, exited: 0, total: 0, stacks: [], error: err }
+      : { available: false, running: 0, exited: 0, total: 0, stacks: [] }
   }
   const lines = raw
     .split('\n')

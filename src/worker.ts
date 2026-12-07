@@ -333,9 +333,10 @@ async function updateStatusBar(orca: OrcaWorkerApi): Promise<void> {
 
 async function runPollCycle(
   orca: OrcaWorkerApi,
-  opts?: { targetHostId?: string; rediscover?: boolean }
+  opts?: { targetHostId?: string; rediscover?: boolean; force?: boolean }
 ): Promise<MonitorState> {
-  if (pollingInFlight) return buildState()
+  if (pollingInFlight && !opts?.force) return buildState()
+  const wasInFlight = pollingInFlight
   pollingInFlight = true
   try {
     await ensureHostsFresh(Boolean(opts?.rediscover))
@@ -362,7 +363,9 @@ async function runPollCycle(
     orca.panels.post('monitor.update', state)
     return state
   } finally {
-    pollingInFlight = false
+    if (!wasInFlight) {
+      pollingInFlight = false
+    }
   }
 }
 
@@ -440,13 +443,14 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     } catch {
       // non-fatal
     }
-    return runPollCycle(orca)
+    return runPollCycle(orca, { force: true })
   })
 
   orca.panels.handle('monitor.refresh', async (input) => {
     return runPollCycle(orca, {
       targetHostId: input?.hostId,
-      rediscover: input?.rediscover ?? true
+      rediscover: input?.rediscover ?? true,
+      force: true
     })
   })
 

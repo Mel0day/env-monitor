@@ -653,7 +653,8 @@ function render(state) {
 
 async function setTarget(mode, hostId) {
   try {
-    const next = await window.orca.plugin.request('monitor.setTarget', { mode, hostId })
+    const payload = hostId ? { mode, hostId } : { mode }
+    const next = await window.orca.plugin.request('monitor.setTarget', payload)
     render(next)
   } catch (err) {
     contentEl.innerHTML = `<div class="alert-banner danger">切换目标失败：${escapeHtml(err?.message || String(err))}</div>`

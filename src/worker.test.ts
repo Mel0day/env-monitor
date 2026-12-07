@@ -177,6 +177,14 @@ test('worker activates, responds to monitor.getState and persists pause/target',
     paused: boolean
   }
   assert.equal(pausedState.paused, true)
+  const overviewState = (await worker.request('monitor.setTarget', { mode: 'overview' })) as {
+    mode: string
+  }
+  assert.equal(overviewState.mode, 'overview')
+  const autoState = (await worker.request('monitor.setTarget', { mode: 'auto' })) as {
+    mode: string
+  }
+  assert.equal(autoState.mode, 'auto')
   assert.deepEqual(worker.refusals, [])
   await worker.deactivate()
 })
