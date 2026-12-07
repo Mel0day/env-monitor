@@ -1,0 +1,120 @@
+{
+  "manifestVersion": 2,
+  "id": "env-monitor",
+  "name": "Env Monitor",
+  "version": "1.0.0",
+  "description": "Real-time server & session environment resource monitor for Orca: live status bar telemetry + HTML/SVG dashboard tracking CPU, load, RAM/Swap, disk partitions, Docker stacks, zombie processes, and NVIDIA GPU across local macOS and connected SSH hosts.",
+  "author": {
+    "name": "Mel0day",
+    "url": "https://github.com/Mel0day"
+  },
+  "repository": "https://github.com/Mel0day/env-monitor",
+  "homepage": "https://github.com/Mel0day/env-monitor",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "dashboard",
+        "title": "Env Monitor",
+        "icon": "activity",
+        "entry": "src/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "summary",
+        "text": "Env Monitor",
+        "icon": "activity",
+        "tone": "neutral",
+        "tooltip": "点击打开环境性能监控看盘",
+        "command": "env-monitor.open"
+      }
+    ],
+    "commands": [
+      {
+        "id": "env-monitor.open",
+        "title": "Env Monitor: Open Dashboard"
+      },
+      {
+        "id": "env-monitor.refresh",
+        "title": "Env Monitor: Refresh Metrics Now"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "pollIntervalSec",
+        "title": "轮询间隔（秒）",
+        "description": "自动采集当前环境及服务器指标的时间间隔（2–60 秒）。",
+        "type": "integer",
+        "default": 5,
+        "minimum": 2,
+        "maximum": 60
+      },
+      {
+        "key": "diskWarnPercent",
+        "title": "磁盘告警阈值（%）",
+        "description": "任意挂载点使用率达到该百分比时状态栏与看盘高亮警告。",
+        "type": "integer",
+        "default": 80,
+        "minimum": 50,
+        "maximum": 99
+      },
+      {
+        "key": "memWarnPercent",
+        "title": "内存告警阈值（%）",
+        "description": "内存使用率达到该百分比时高亮警告。",
+        "type": "integer",
+        "default": 85,
+        "minimum": 50,
+        "maximum": 99
+      },
+      {
+        "key": "zombieWarnCount",
+        "title": "僵尸进程告警阈值",
+        "description": "僵尸进程数达到该数量时在状态栏与看盘高亮告警。",
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 10000
+      },
+      {
+        "key": "includeDocker",
+        "title": "采集 Docker 容器指标",
+        "description": "在支持 Docker 的主机上统计运行中/退出容器数及按栈聚合情况。",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

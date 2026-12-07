@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Env Monitor</title>
+    <link rel="stylesheet" href="./panel.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="brand">
+            <span id="liveDot" class="live-dot"></span>
+            <span class="brand-title">Env Monitor</span>
+            <span id="latencyBadge" class="chip chip-muted">--</span>
+          </div>
+          <div class="actions">
+            <button id="pauseBtn" class="icon-btn" title="暂停/恢复自动轮询" type="button">暂停</button>
+            <button id="refreshBtn" class="icon-btn icon-btn-primary" title="立即刷新指标" type="button">刷新</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="segmented" role="tablist" aria-label="监控模式">
+            <button class="seg-btn" data-mode="auto" type="button">跟随当前</button>
+            <button class="seg-btn" data-mode="single" type="button">单机</button>
+            <button class="seg-btn" data-mode="overview" type="button">全部主机</button>
+          </div>
+          <select id="hostSelect" class="host-select" aria-label="选择主机"></select>
+        </div>
+
+        <div id="sessionBar" class="session-bar"></div>
+      </header>
+
+      <main id="content" class="content">
+        <div class="empty-box">正在连接并采集环境性能指标…</div>
+      </main>
+    </div>
+
+    <script type="module" src="./panel.js"></script>
+  </body>
+</html>
