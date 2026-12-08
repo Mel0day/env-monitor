@@ -99,6 +99,7 @@ export type HostSnapshot = {
   kind: HostKind
   ok: boolean
   error?: string
+  staleWarning?: string
   collectedAt: number
   latencyMs: number
   hostname?: string

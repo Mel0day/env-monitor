@@ -163,6 +163,9 @@ function buildAlerts(snap, cfg) {
     alerts.push({ level: 'danger', text: `无法采集 ${snap.hostName}：${snap.error || 'SSH/连接失败'}` })
     return alerts
   }
+  if (snap.staleWarning) {
+    alerts.push({ level: 'warn', text: snap.staleWarning })
+  }
   const diskDanger = Math.min(95, cfg.diskWarnPercent + 10)
   for (const d of snap.disks || []) {
     if (d.percent >= diskDanger) {

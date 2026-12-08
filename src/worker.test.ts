@@ -1,6 +1,7 @@
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import {
   computeCpuPercent,
+  formatExecError,
   parseDockerLines,
   parseLinuxProbeOutput,
   parseMacVmStat,
@@ -190,7 +191,9 @@ test('worker activates, responds to monitor.getState and persists pause/target',
 })
 
 // Verify standalone parser helpers remain well-typed
-test('docker & process helpers handle empty input safely', () => {
+test('docker, process & error helpers handle edge cases safely', () => {
   assert.equal(parseDockerLines('', false).available, false)
   assert.equal(parseProcessLines('').zombies, 0)
+  assert.ok(formatExecError({ killed: true, signal: 'SIGTERM', message: 'ssh ... nvidia-smi' }, 12000).includes('超时'))
+  assert.equal(formatExecError({ stderr: 'Permission denied (publickey)\n' }, 12000), 'Permission denied (publickey)')
 })

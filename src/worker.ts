@@ -63,6 +63,8 @@ let settings: ThresholdSettings = {
 
 const snapshots: Record<string, HostSnapshot> = {}
 const history: Record<string, HistoryPoint[]> = {}
+const consecutiveFailures: Record<string, number> = {}
+const MAX_TRANSIENT_FAILURES = 2
 
 function resolveHostByRawId(rawHostId: string | null | undefined): HostTarget {
   if (!rawHostId || rawHostId === 'local') {
@@ -307,8 +309,27 @@ async function collectHost(target: HostTarget): Promise<HostSnapshot> {
     target.kind === 'local'
       ? await collectLocalMac(target, settings.includeDocker)
       : await collectRemoteLinux(target, settings.includeDocker)
+
+  if (snap.ok) {
+    consecutiveFailures[target.id] = 0
+    snapshots[target.id] = snap
+    recordHistory(snap)
+    return snap
+  }
+
+  const fails = (consecutiveFailures[target.id] ?? 0) + 1
+  consecutiveFailures[target.id] = fails
+  const prev = snapshots[target.id]
+  if (prev?.ok && fails <= MAX_TRANSIENT_FAILURES) {
+    const retained: HostSnapshot = {
+      ...prev,
+      staleWarning: `${snap.error ?? '采集超时'}，已保留上次数据并自动重试 (${fails}/${MAX_TRANSIENT_FAILURES})`
+    }
+    snapshots[target.id] = retained
+    return retained
+  }
+
   snapshots[target.id] = snap
-  recordHistory(snap)
   return snap
 }
 

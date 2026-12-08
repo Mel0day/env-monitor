@@ -59,6 +59,33 @@ export async function runOrcaCli(args: string[], timeoutMs = 5000): Promise<stri
   return null
 }
 
+export function formatExecError(err: unknown, timeoutMs: number): string {
+  const e = err as {
+    killed?: boolean
+    signal?: string | null
+    code?: string | number | null
+    stderr?: string
+    message?: string
+  } | null
+  if (e?.killed || e?.signal === 'SIGTERM' || e?.code === 'ETIMEDOUT') {
+    return `SSH 采集超时 (>${Math.round(timeoutMs / 1000)}s)，目标主机繁忙或连接暂卡`
+  }
+  const stderr = typeof e?.stderr === 'string' ? e.stderr.trim() : ''
+  if (stderr) {
+    const clean = stderr
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(-2)
+      .join(' | ')
+    if (clean) return clean.slice(0, 180)
+  }
+  if (e?.code !== undefined && e?.code !== null) {
+    return `SSH 连接异常 (exit=${String(e.code)})`
+  }
+  return 'SSH 连接失败或已断开'
+}
+
 export function computeCpuPercent(
   prev: CpuTickSample | undefined,
   curr: CpuTickSample
@@ -418,11 +445,14 @@ export async function collectRemoteLinux(
     'ps -eo pid=,user=,pcpu=,pmem=,stat=,comm= 2>/dev/null',
     'printf "===DOCKER===\\n"',
     includeDocker
-      ? 'if command -v docker >/dev/null 2>&1; then out=$(timeout 3 docker ps -a --format "{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label \\"com.docker.compose.project\\"}}" 2>&1); rc=$?; if [ $rc -eq 0 ]; then printf "%s\\n" "$out"; else printf "__DOCKER_ERR__:%s\\n" "$(printf "%s" "$out" | head -n 1)"; fi; else echo "__DOCKER_SKIP__"; fi'
+      ? 'if command -v docker >/dev/null 2>&1; then out=$(timeout 4 docker ps -a --format "{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label \\"com.docker.compose.project\\"}}" 2>&1); rc=$?; if [ $rc -eq 0 ]; then printf "%s\\n" "$out"; else printf "__DOCKER_ERR__:%s\\n" "$(printf "%s" "$out" | head -n 1)"; fi; else echo "__DOCKER_SKIP__"; fi'
       : 'echo "__DOCKER_SKIP__"',
     'printf "===GPU===\\n"',
     'if command -v nvidia-smi >/dev/null 2>&1; then timeout 3 nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv,noheader,nounits 2>/dev/null || echo "__GPU_NONE__"; else echo "__GPU_NONE__"; fi'
   ].join('\n')
+
+  const sshTimeoutMs = 12000
+  const controlPath = '/tmp/orca-envmon-%C'
 
   try {
     const { stdout } = await runCmd(
@@ -431,26 +461,29 @@ export async function collectRemoteLinux(
         '-o', 'BatchMode=yes',
         '-o', 'ConnectTimeout=4',
         '-o', 'ControlMaster=auto',
-        '-o', 'ControlPath=/tmp/orca-envmon-%C',
+        '-o', `ControlPath=${controlPath}`,
         '-o', 'ControlPersist=120',
         '-o', 'ServerAliveInterval=15',
         '-o', 'ServerAliveCountMax=2',
         sshTarget,
         probeScript
       ],
-      8500
+      sshTimeoutMs
     )
     const now = Date.now()
     return parseLinuxProbeOutput(host, stdout, now - start, now)
   } catch (err) {
+    // Clean up potentially stale ControlMaster socket (e.g. after sleep/network change)
+    void runCmd('ssh', ['-O', 'exit', '-o', `ControlPath=${controlPath}`, sshTarget], 2000).catch(
+      () => {}
+    )
     const now = Date.now()
-    const msg = err instanceof Error ? err.message : String(err)
     return {
       hostId: host.id,
       hostName: host.name,
       kind: host.kind,
       ok: false,
-      error: msg.split('\n').slice(-2).join(' ').slice(0, 180),
+      error: formatExecError(err, sshTimeoutMs),
       collectedAt: now,
       latencyMs: now - start,
       disks: [],
