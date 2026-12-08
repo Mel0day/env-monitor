@@ -105,7 +105,7 @@ test('builds status bar tones accurately for healthy vs danger states', () => {
     pollIntervalSec: 5,
     diskWarnPercent: 80,
     memWarnPercent: 85,
-    zombieWarnCount: 20,
+    zombieWarnCount: 1000,
     includeDocker: true
   }
   const healthy = buildStatusBarPayload(
@@ -128,7 +128,7 @@ test('builds status bar tones accurately for healthy vs danger states', () => {
       },
       disks: [{ mount: '/', filesystem: '/dev/sda', totalBytes: 200e9, usedBytes: 20e9, availableBytes: 180e9, percent: 10 }],
       docker: { available: true, running: 8, exited: 0, total: 8, stacks: [] },
-      processes: { total: 200, running: 2, zombies: 0, topCpu: [], topMem: [] },
+      processes: { total: 200, running: 2, zombies: 455, topCpu: [], topMem: [] },
       gpus: []
     },
     cfg
@@ -157,13 +157,13 @@ test('builds status bar tones accurately for healthy vs danger states', () => {
       },
       disks: [{ mount: '/', filesystem: '/dev/sda', totalBytes: 200e9, usedBytes: 192e9, availableBytes: 8e9, percent: 96 }],
       docker: { available: false, running: 0, exited: 0, total: 0, stacks: [] },
-      processes: { total: 200, running: 2, zombies: 120, topCpu: [], topMem: [] },
+      processes: { total: 200, running: 2, zombies: 2100, topCpu: [], topMem: [] },
       gpus: []
     },
     cfg
   )
   assert.equal(danger.tone, 'danger')
-  assert.ok(danger.text.includes('Z:120'))
+  assert.ok(danger.text.includes('Z:2100'))
 })
 
 test('worker activates, responds to monitor.getState and persists pause/target', async () => {

@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "env-monitor",
   "name": "Env Monitor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Real-time server & session environment resource monitor for Orca: live status bar telemetry + HTML/SVG dashboard tracking CPU, load, RAM/Swap, disk partitions, Docker stacks, zombie processes, and NVIDIA GPU across local macOS and connected SSH hosts.",
   "author": {
     "name": "Mel0day",
@@ -91,11 +91,11 @@
       {
         "key": "zombieWarnCount",
         "title": "僵尸进程告警阈值",
-        "description": "僵尸进程数达到该数量时在状态栏与看盘高亮告警。",
+        "description": "僵尸进程数达到该数量时在状态栏与看盘高亮警告，达到 2 倍时触发红色危险告警。",
         "type": "integer",
-        "default": 20,
+        "default": 1000,
         "minimum": 1,
-        "maximum": 10000
+        "maximum": 100000
       },
       {
         "key": "includeDocker",

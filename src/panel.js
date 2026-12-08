@@ -224,7 +224,7 @@ function renderSingleHost(state) {
       : zombies >= cfg.zombieWarnCount
         ? 'chip-warn'
         : zombies > 0
-          ? 'chip-warn'
+          ? 'chip-muted'
           : 'chip-ok'
 
   const primaryGpu = (snap.gpus || [])[0]

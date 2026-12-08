@@ -57,7 +57,7 @@ let settings: ThresholdSettings = {
   pollIntervalSec: 5,
   diskWarnPercent: 80,
   memWarnPercent: 85,
-  zombieWarnCount: 20,
+  zombieWarnCount: 1000,
   includeDocker: true
 }
 
@@ -235,7 +235,7 @@ async function readSettings(orca: OrcaWorkerApi): Promise<void> {
       pollIntervalSec: num('pollIntervalSec', 5, 2, 60),
       diskWarnPercent: num('diskWarnPercent', 80, 50, 99),
       memWarnPercent: num('memWarnPercent', 85, 50, 99),
-      zombieWarnCount: num('zombieWarnCount', 20, 1, 10000),
+      zombieWarnCount: num('zombieWarnCount', 1000, 1, 100000),
       includeDocker: typeof all.includeDocker === 'boolean' ? all.includeDocker : true
     }
   } catch {

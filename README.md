@@ -37,7 +37,7 @@ Configure in **Orca → Settings → Plugins → Env Monitor**:
 - `pollIntervalSec` (default `5`): Polling interval in seconds (`2–60`).
 - `diskWarnPercent` (default `80`): Disk usage warning threshold (%).
 - `memWarnPercent` (default `85`): Memory usage warning threshold (%).
-- `zombieWarnCount` (default `20`): Zombie process warning threshold.
+- `zombieWarnCount` (default `1000`): Zombie process warning threshold (danger at 2×).
 - `includeDocker` (default `true`): Enable Docker container & Compose stack telemetry.
 
 ## License
